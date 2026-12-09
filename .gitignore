@@ -221,3 +221,23 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local credentials and environment overrides
+.env.*
+!.env.example
+credentials.json
+secrets.json
+secrets.toml
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Downloaded and derived market data
+/data/*
+!/data/.gitkeep
+
+# Local IDE settings
+.idea/
+.vscode/
+.vs/

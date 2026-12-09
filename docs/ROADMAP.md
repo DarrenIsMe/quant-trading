@@ -1,0 +1,50 @@
+# Development Roadmap
+
+Work through phases in order. For each phase, record the assumptions, attempt the core exercise, and check the result against a small example before expanding the scope.
+
+## Phase 1 — Market Data and Market Microstructure
+
+- Learn bids, asks, spread, depth, tick size, price-time priority, and the difference between trades and order book updates.
+- Choose one market and one instrument. Study its event schema, sequence numbers, timestamps, and rules for joining snapshots with incremental updates.
+- Start with hand-written events. Reconstruct a small order book and test updates, cancellations, and a sequence gap.
+- Finish when a fixed event sequence consistently produces the expected best bid, best ask, spread, and depth.
+
+## Phase 2 — Quantitative Research and Financial Mathematics
+
+- Work through simple and log returns, compounding, volatility, correlation, and drawdowns using small price series.
+- Form a testable hypothesis, choose a baseline, and use chronological splits to check for look-ahead bias and overfitting.
+- Document market data coverage, missing observations, transaction-cost assumptions, and limits on interpretation.
+- Finish when the dataset, calculations, and conclusions can be reproduced from recorded inputs and parameters.
+
+## Phase 3 — Backtesting Engine
+
+- Design a deterministic replay loop with explicit event ordering and separation of market events, signals, orders, and fills.
+- Track cash, positions, realised and unrealised P&L, fees, and simulated fills. State the assumptions for slippage and order timing.
+- Compare a short replay against hand-calculated trades and balances. Add tests for timing, costs, and partial fills as support is introduced.
+- Finish when identical inputs produce identical results and the cash and position ledger reconciles.
+
+## Phase 4 — Algorithmic Trading Strategies
+
+- Start with one simple hypothesis, such as momentum or mean reversion. Specify the signal, sizing, entry, and exit rules before testing.
+- Compare with a baseline across chronological samples. Test sensitivity to parameters and trading costs.
+- Report results from reproducible runs, including unfavourable outcomes and the conditions under which the hypothesis fails.
+- Finish when you can explain how the signal behaved out of sample and which assumptions materially affected the result.
+
+## Phase 5 — Risk Management
+
+- Measure exposure, leverage, concentration, drawdown, and turnover. Define position limits, order limits, and a loss threshold.
+- Test how a risk check handles positions near a limit, stale prices, and orders that would increase an existing breach.
+- Finish when a fixed set of scenarios shows which actions are allowed or blocked and why.
+
+## Phase 6 — Paper Trading and Execution
+
+- Implement the order lifecycle incrementally in a simulator or paper trading environment. Cover acknowledgement, rejection, cancellation, and partial fills.
+- Test duplicate events, disconnects, reconciliation, and recovery after restart. Record order decisions and state transitions.
+- Finish when a paper session can be reconciled from its logs and restart tests recover the expected orders and positions.
+
+## Phase 7 — C++ and High-Frequency Trading Engineering
+
+- Learn modern C++ ownership, data layout, concurrency, and profiling through small programs with tests.
+- Measure Python replay latency and throughput with a fixed workload. Port one measured bottleneck to C++ and compare correctness, latency distributions, and throughput.
+- Study timestamping, queues, allocation costs, and cache locality as profiling results warrant.
+- Finish when a repeatable benchmark documents the workload, hardware, measurement method, and correctness checks.
