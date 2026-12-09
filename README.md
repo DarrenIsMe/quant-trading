@@ -17,7 +17,7 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 | --- | --- |
 | Initial development | Python 3.14.3, `venv`, pip |
 | Numerical analysis and visualisation | NumPy, Pandas, Matplotlib |
-| Market data interfaces | Requests for HTTP, WebSockets for streaming |
+| Market data interfaces | Requests for Coinbase Exchange REST data |
 | Automated testing | Pytest |
 | Version control | Git and GitHub |
 | Later engineering phases | Modern C++, compiler and profiling tools |
@@ -26,7 +26,7 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 
 | Area | Responsibility |
 | --- | --- |
-| `market_data/` | Normalise market events and build the order book from snapshots and updates. |
+| `market_data/` | Fetch, normalise, validate, store, aggregate, and chart historical market data. Order book reconstruction comes later in Phase 1. |
 | `data/` | Store local downloads and derived market datasets. Git tracks the directory placeholder. |
 | Research | Explore datasets, test hypotheses, and document reproducible experiments. |
 | Backtesting | Replay market events, simulate fills and costs, and account for cash and positions. |
@@ -52,7 +52,34 @@ Store downloaded datasets under `data/`. Keep any future API credentials in envi
 
 ## Current status
 
-The repository has the initial directory structure, a verified set of pinned Python dependencies, a learning roadmap, and development guidelines. Market data code and the first automated tests are planned for Phase 1.
+Milestone 1 delivers the historical market data pipeline. It downloads public trades and closed historical candles from Coinbase Exchange, saves UTC and decimal data to CSV, and builds candles from ordered trades using the original OHLCV calculation. The full pipeline has run against live `BTC-USD` data, and the automated tests use offline fixtures. See the [Milestone 1 walkthrough](docs/learning/01_market_data.md).
+
+## Run the historical data pipeline
+
+From the repository root in PowerShell:
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+
+# Download recent trades and a fixed historical candle window.
+& $py -m market_data trades --symbol BTC-USD --limit 1100
+& $py -m market_data candles --symbol BTC-USD --interval 5m --limit 305 --end 2025-01-03T00:00:00Z
+
+# Validate the downloads, reconstruct candles, and chart the exchange candles.
+& $py -m market_data validate trades data/trades.csv
+& $py -m market_data validate candles data/candles.csv
+& $py -m market_data aggregate --input data/trades.csv --interval 1m
+& $py -m market_data chart --input data/candles.csv --output data/candles.png
+
+# Run the offline tests.
+& $py -m pytest -q
+```
+
+The pipeline writes `data/trades.csv`, `data/candles.csv`, `data/trade_candles.csv`, and `data/candles.png` by default. Git ignores the generated files. HTTPS requests are public and require no credentials. The commands fail with an explicit message when the exchange cannot be reached.
+
+Supported intervals are `1m`, `5m`, `15m`, `1h`, `6h`, and `1d`. For `candles`, `--limit` counts requested time windows and `--end` is an optional exclusive cutoff with an explicit UTC offset. The pipeline aligns the cutoff down and excludes the currently forming window. The API may omit windows. For `trades`, `--limit` counts unique recent trades across pages.
+
+A reconstructed candle describes the supplied trades. A closed time window alone cannot establish complete trade coverage, so the pipeline reports that coverage as unverified. Use the exchange candle CSV for the historical chart demonstration. See the [official candle documentation](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles) and the [trade endpoint documentation](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-trades).
 
 ## Development roadmap
 

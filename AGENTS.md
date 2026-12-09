@@ -1,14 +1,14 @@
 # Development Guidelines
 
-- Treat this repository as an educational project. Prioritise learning and understanding over implementation speed.
-- Keep code simple, readable, and modular.
-- Explain important architectural and implementation decisions.
-- Do not implement entire trading modules without explicit instructions.
-- Give the learner a chance to attempt core algorithms before providing complete implementations.
+- Treat this as an educational project. Focus on quantitative finance, algorithmic trading, market microstructure, trading system architecture, financial mathematics, and later C++ low-latency engineering.
+- Codex may implement complete functional modules when explicitly instructed. The learner may choose which algorithms to attempt independently.
+- Preserve and improve the learner's existing implementations wherever reasonable.
+- Keep code clean, readable, modular, and educational. Use meaningful names and concise comments. Avoid unnecessary dependencies, abstractions, complicated one-liners, and premature optimisation.
 - Use Python initially and introduce modern C++ during later phases.
-- Write meaningful automated tests.
-- Avoid unnecessary dependencies and premature optimisation.
-- Never commit credentials or sensitive information.
+- Include meaningful automated tests and practical examples.
+- Explain important algorithms, financial concepts, and architectural decisions. After each milestone, provide a walkthrough, identify the files and functions to read first, and distinguish trading logic from routine plumbing.
+- Document assumptions, limitations, and potential future improvements.
+- Never expose or commit credentials or sensitive information. Never fabricate market data, backtesting results, or performance metrics.
 - Never execute real-money trades.
-- Document assumptions and limitations.
-- Do not fabricate backtesting results or performance metrics.
+- Do not implement unrelated future milestones.
+- Do not push changes without the learner's approval.

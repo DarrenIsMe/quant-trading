@@ -1,8 +1,12 @@
 # Development Roadmap
 
-Work through phases in order. For each phase, record the assumptions, attempt the core exercise, and check the result against a small example before expanding the scope.
+Work through phases in order. For each milestone, record the assumptions, read the core implementation, and check it against a small example before expanding the scope.
 
 ## Phase 1 — Market Data and Market Microstructure
+
+**Milestone 1 complete.** The Coinbase Exchange REST pipeline fetches public trades and historical candles, normalises UTC times and decimal values, checks data quality, writes local CSVs, and charts OHLCV and volume. UTC candle reconstruction reuses the original OHLCV calculation. Offline tests and a live BTC-USD run verified the pipeline. See the [Milestone 1 walkthrough](learning/01_market_data.md).
+
+Remaining Phase 1 work includes studying order book events and reconstructing a book from a fixed sequence.
 
 - Learn bids, asks, spread, depth, tick size, price-time priority, and the difference between trades and order book updates.
 - Choose one market and one instrument. Study its event schema, sequence numbers, timestamps, and rules for joining snapshots with incremental updates.
