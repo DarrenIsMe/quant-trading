@@ -17,6 +17,7 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 | --- | --- |
 | Initial development | Python 3.14.3, `venv`, pip |
 | Numerical analysis and visualisation | NumPy, Pandas, Matplotlib |
+| Matching simulation interface | Tkinter |
 | Market data interfaces | Requests for Coinbase Exchange REST data, websockets for public Level 2 |
 | Automated testing | Pytest |
 | Version control | Git and GitHub |
@@ -28,6 +29,7 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 | --- | --- |
 | `market_data/` | Fetch, normalise, validate, store, aggregate, and chart historical market data. |
 | `orderbook/` | Reconstruct live Coinbase Level 2 state and display a sampled view with Matplotlib. |
+| `matching_engine/` | Simulate price-time matching, individual order queues, and execution analytics offline. |
 | `data/` | Store local downloads and derived market datasets. Git tracks the directory placeholder. |
 | Research | Explore datasets, test hypotheses, and document reproducible experiments. |
 | Backtesting | Replay market events, simulate fills and costs, and account for cash and positions. |
@@ -56,6 +58,21 @@ Store downloaded datasets under `data/`. Keep any future API credentials in envi
 Milestone 1 delivers the historical market data pipeline. It downloads public trades and closed historical candles from Coinbase Exchange, saves UTC and decimal data to CSV, and builds candles from ordered trades using the original OHLCV calculation. The full pipeline has run against live `BTC-USD` data, and the automated tests use offline fixtures. See the [Milestone 1 walkthrough](docs/learning/01_market_data.md).
 
 Milestone 2 delivers a live Level 2 order book for a configurable Coinbase Exchange product. It reconstructs the book from a WebSocket snapshot and updates, measures displayed liquidity, and hides prices when the feed becomes stale. Live BTC-USD data verified the WebSocket connection and the Windows TkAgg dashboard. See the [Milestone 2 walkthrough](docs/learning/02_order_book.md).
+
+Milestone 3 delivers an offline matching engine simulator. It processes market and limit orders in price-time order, maintains FIFO queues, records fills, and measures execution price and slippage. The Tk window and deterministic terminal demo use simulated orders and prices. See the [Milestone 3 walkthrough](docs/learning/03_matching_engine.md).
+
+## Launch the matching engine simulator
+
+From the repository root in Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m matching_engine
+.\.venv\Scripts\python.exe -m matching_engine --demo
+```
+
+The first command opens the dark Tk simulator with a sample book. Submit a market buy of 4, select an order to inspect its executions, or select a resting row and use **Cancel selected**. **Run demo** completes the sample scenario. **Step demo** and **Next step** review its recorded fills in priority order. **Reset** clears the simulated book and history. The second command prints the original terminal demo and exits. Both commands accept `--symbol` to label the simulated instrument.
+
+Use **Individual Orders (L3-style)**, **Aggregated Price Levels (L2)**, and **Market Depth** to compare the same simulated book. On the chart, hover over a price for cumulative size or scroll to zoom.
 
 ## Launch the live order book
 

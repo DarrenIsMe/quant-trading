@@ -8,7 +8,9 @@ Work through phases in order. For each milestone, record the assumptions, read t
 
 **Milestone 2 complete.** The live Coinbase Exchange Level 2 dashboard reconstructs the book in receive order, displays the ladder and cumulative depth, and resynchronises after disconnects. Offline tests check the book, feed, reconnects, and dashboard. Live BTC-USD data verified the feed and Windows GUI. See the [Milestone 2 walkthrough](learning/02_order_book.md).
 
-Remaining Phase 1 exercises use the dashboard to study how tick size, spread, and resting depth change over time. Work through price-time priority with a small example and explain which events can be inferred from L2 and which require individual order or trade data.
+**Milestone 3 complete.** The offline exchange simulator maintains individual orders and matches by price and then FIFO at each price. It records deterministic fills, supports cancellations, projects the remaining orders into L2, and measures VWAP and simulated slippage. Offline tests and the Windows Tk demonstration verified matching and the simulator controls. See the [Milestone 3 walkthrough](learning/03_matching_engine.md).
+
+Remaining Phase 1 exercises use the live dashboard to study tick size, spread, and resting depth and the simulator to investigate queue priority and execution costs.
 
 ## Phase 2 — Quantitative Research and Financial Mathematics
 
