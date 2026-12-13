@@ -17,7 +17,7 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 | --- | --- |
 | Initial development | Python 3.14.3, `venv`, pip |
 | Numerical analysis and visualisation | NumPy, Pandas, Matplotlib |
-| Market data interfaces | Requests for Coinbase Exchange REST data |
+| Market data interfaces | Requests for Coinbase Exchange REST data, websockets for public Level 2 |
 | Automated testing | Pytest |
 | Version control | Git and GitHub |
 | Later engineering phases | Modern C++, compiler and profiling tools |
@@ -26,7 +26,8 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 
 | Area | Responsibility |
 | --- | --- |
-| `market_data/` | Fetch, normalise, validate, store, aggregate, and chart historical market data. Order book reconstruction comes later in Phase 1. |
+| `market_data/` | Fetch, normalise, validate, store, aggregate, and chart historical market data. |
+| `orderbook/` | Reconstruct live Coinbase Level 2 state and display a sampled view with Matplotlib. |
 | `data/` | Store local downloads and derived market datasets. Git tracks the directory placeholder. |
 | Research | Explore datasets, test hypotheses, and document reproducible experiments. |
 | Backtesting | Replay market events, simulate fills and costs, and account for cash and positions. |
@@ -53,6 +54,26 @@ Store downloaded datasets under `data/`. Keep any future API credentials in envi
 ## Current status
 
 Milestone 1 delivers the historical market data pipeline. It downloads public trades and closed historical candles from Coinbase Exchange, saves UTC and decimal data to CSV, and builds candles from ordered trades using the original OHLCV calculation. The full pipeline has run against live `BTC-USD` data, and the automated tests use offline fixtures. See the [Milestone 1 walkthrough](docs/learning/01_market_data.md).
+
+Milestone 2 delivers a live Level 2 order book for a configurable Coinbase Exchange product. It reconstructs the book from a WebSocket snapshot and updates, measures displayed liquidity, and hides prices when the feed becomes stale. Live BTC-USD data verified the WebSocket connection and the Windows TkAgg dashboard. See the [Milestone 2 walkthrough](docs/learning/02_order_book.md).
+
+## Launch the live order book
+
+From the repository root in Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\python.exe -m orderbook --symbol BTC-USD --levels 12 --imbalance-levels 10
+```
+
+The dashboard uses Matplotlib TkAgg and needs a desktop session with Tk installed. Close the window to stop the feed. Adjust the visible levels and imbalance depth independently. The display refresh interval defaults to 250 ms and can be changed with `--refresh-ms`.
+
+To verify the live connection without a window:
+
+```powershell
+.\.venv\Scripts\python.exe -m orderbook --symbol BTC-USD --smoke-test 25
+```
+
+The dashboard subscribes to Coinbase Exchange's public `level2_batch` and `heartbeat` channels. The smoke test requires a subscription acknowledgement, a snapshot, an incremental update, and a heartbeat. It exits with an error if it cannot verify all four by the deadline. [Coinbase Exchange WebSocket channels](https://docs.cdp.coinbase.com/exchange/websocket-feed/channels)
 
 ## Run the historical data pipeline
 
