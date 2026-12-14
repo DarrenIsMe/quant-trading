@@ -16,6 +16,8 @@ Phase 1 exercises can now compare simulated queue priority, live resting depth, 
 
 ## Phase 2 — Quantitative Research and Financial Mathematics
 
+**Milestone 5 implemented.** The headless research workflow loads historical candles, individual trades and recorded order flow, then builds causal features and time-aligned labels with chronological validation. It supports repeatable descriptive studies and moving-block uncertainty estimates. Daily momentum and mean-reversion experiments ran on public BTC-USD candles. The short order-flow recording verified plumbing and coverage; longer captures are needed to evaluate its hypotheses. See the [Milestone 5 walkthrough](learning/05_quantitative_research.md).
+
 - Work through simple and log returns, compounding, volatility, correlation, and drawdowns using small price series.
 - Form a testable hypothesis, choose a baseline, and use chronological splits to check for look-ahead bias and overfitting.
 - Document market data coverage, missing observations, transaction-cost assumptions, and limits on interpretation.

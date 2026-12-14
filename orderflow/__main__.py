@@ -8,7 +8,7 @@ import platform
 
 from market_data.models import INTERVAL_SECONDS, decimal_value
 from orderflow.models import Settings
-from orderflow.recording import replay_all
+from orderflow.recording import MAX_RECORD_BYTES, read_manifest, recording_path, replay_all
 from orderflow.runtime import Workstation
 
 
@@ -35,20 +35,28 @@ def arguments(argv):
     headless.add_argument("--inspect-replay", action="store_true")
     headless.add_argument("--benchmark", action="store_true", help="Benchmark an offline --replay dataset")
     headless.add_argument("--live-benchmark", type=float, metavar="SECONDS")
+    headless.add_argument("--collect", type=float, metavar="SECONDS", help="Record live data without a GUI")
+    parser.add_argument("--record-max-mib", type=int, help="Collection size limit in MiB (default 100)")
     parser.add_argument("--renderer", choices=("none", "agg", "tk"), default="none",
                         help="Offline rendering backend, Tk is withdrawn")
     parser.add_argument("--passes", type=int, default=3, help="Offline passes over the same recording")
     parser.add_argument("--sample-stride", type=int, default=3, help="Render or publish every N recorded book events")
     args = parser.parse_args(argv)
-    if args.replay and (args.record or args.smoke_test is not None or args.live_benchmark is not None):
-        parser.error("Replay cannot also record or run a live benchmark or smoke test")
+    if args.replay and (args.record or any(value is not None for value in
+                                          (args.smoke_test, args.live_benchmark, args.collect))):
+        parser.error("Replay cannot also record or run a live command")
+    if args.collect is not None and not args.record:
+        parser.error("--collect requires a new --record name")
+    if args.record_max_mib is not None and (args.collect is None or not 1 <= args.record_max_mib <= 4096):
+        parser.error("--record-max-mib requires --collect and a size from 1 to 4096 MiB")
     if (args.inspect_replay or args.benchmark) and not args.replay:
         parser.error("--inspect-replay and --benchmark require --replay")
     if args.renderer != "none" and not args.benchmark:
         parser.error("--renderer is supported with --benchmark")
     if not isfinite(args.speed) or not .1 <= args.speed <= 100:
         parser.error("--speed must be between 0.1 and 100")
-    for name, duration in (("--smoke-test", args.smoke_test), ("--live-benchmark", args.live_benchmark)):
+    for name, duration in (("--smoke-test", args.smoke_test), ("--live-benchmark", args.live_benchmark),
+                           ("--collect", args.collect)):
         if duration is not None and (not isfinite(duration) or duration <= 0):
             parser.error(f"{name} requires a positive finite duration")
     return args
@@ -115,6 +123,25 @@ async def benchmark_live(workstation, seconds):
     return 0 if view.trades_applied and any(sample.status == "live" for sample in view.books) else 1
 
 
+async def collect_live(workstation, seconds):
+    """Wait until the duration, size limit, or a capture error closes the session."""
+    clock = asyncio.get_running_loop().time
+    deadline = clock() + seconds
+    task = asyncio.create_task(workstation.run())
+    try:
+        while clock() < deadline and not task.done() and not workstation.recording.startswith("Recording stopped"):
+            await asyncio.wait({task}, timeout=max(0., min(.2, deadline - clock())))
+    finally:
+        workstation.stop.set()
+        await task
+    path = recording_path(workstation.initial_record)
+    _, manifest = read_manifest(path)
+    counts = workstation.perf.summary()["counts"]
+    print(f"{path} | {manifest['events']} recorded events | {manifest['bytes']} bytes | "
+          f"gaps {manifest['gaps']} | {manifest['status']}")
+    return 0 if counts.get("live book samples") and manifest["status"] in ("stopped", "size limit reached") else 1
+
+
 def main(argv=None):
     args = arguments(argv)
     try:
@@ -138,7 +165,11 @@ def main(argv=None):
             heat_seconds=args.heat_seconds, heat_samples=args.heat_samples, heat_depth=args.heat_depth,
             heat_range=args.heat_range, recovery_limit=args.recovery_limit, warmup=args.warmup,
         )
-        station = Workstation(settings, replay=args.replay, speed=args.speed, record=args.record)
+        limit = args.record_max_mib * 1024 ** 2 if args.record_max_mib is not None else MAX_RECORD_BYTES
+        station = Workstation(settings, replay=args.replay, speed=args.speed, record=args.record,
+                              record_max_bytes=limit)
+        if args.collect is not None:
+            return asyncio.run(collect_live(station, args.collect))
         if args.smoke_test is not None:
             return asyncio.run(smoke(station, args.smoke_test))
         if args.live_benchmark is not None:
@@ -148,6 +179,8 @@ def main(argv=None):
 
         show_dashboard(station, minimum)
         return 0
+    except KeyboardInterrupt:
+        return 130
     except (ValueError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

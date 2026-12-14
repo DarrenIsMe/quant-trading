@@ -32,7 +32,7 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 | `matching_engine/` | Simulate price-time matching, individual order queues, and execution analytics offline. |
 | `orderflow/` | Ingest Coinbase trades and sampled depth, build order flow analytics, and record or replay sessions. |
 | `data/` | Store local downloads and derived market datasets. Git tracks the directory placeholder. |
-| Research | Explore datasets, test hypotheses, and document reproducible experiments. |
+| `research/` | Validate datasets, build causal features and future labels, and evaluate prespecified studies. |
 | Backtesting | Replay market events, simulate fills and costs, and account for cash and positions. |
 | Strategies and risk | Generate signals, size positions, and enforce trading limits. |
 | Paper trading and execution | Track order state, handle simulated fills, and reconcile positions. |
@@ -63,6 +63,24 @@ Milestone 2 delivers a live Level 2 order book for a configurable Coinbase Excha
 Milestone 3 delivers an offline matching engine simulator. It processes market and limit orders in price-time order, maintains FIFO queues, records fills, and measures execution price and slippage. The Tk window and deterministic terminal demo use simulated orders and prices. See the [Milestone 3 walkthrough](docs/learning/03_matching_engine.md).
 
 Milestone 4 delivers the live Coinbase Exchange order flow workstation with candles, Time and Sales, delta, CVD, footprints, volume profiles, a sampled liquidity heatmap, and local replay. The [learning guide](docs/learning/04_order_flow.md) explains the calculations and coverage indicators.
+
+Milestone 5 adds a headless quantitative research environment for Coinbase candle, trade and recorded Level 2 datasets. It builds causal features and aligned future targets, evaluates chronological samples, and generates reproducible statistical reports. See the [Milestone 5 walkthrough](docs/learning/05_quantitative_research.md).
+
+## Run quantitative research
+
+PowerShell from the repository root:
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m research fetch-candles --product BTC-USD --interval 1d --start 2021-01-01T00:00:00Z --end 2026-12-01T00:00:00Z --output data/research/btc-usd-1d-20210101-20261201.csv
+& $py -m research run --dataset data/research/btc-usd-1d-20210101-20261201.csv --kind candles --experiments A B --walk-folds 2 --output data/research/daily-study-01
+& $py -m orderflow --symbol BTC-USD --collect 3600 --record btc-l2-hour-01 --warmup 0 --heat-depth 25 --record-max-mib 250
+& $py -m research inspect data/orderflow/btc-l2-hour-01 --kind recording
+& $py -m research run --dataset data/orderflow/btc-l2-hour-01 --kind recording --experiments C D E --output data/research/l2-study-01
+& $py -m research run --config data/research/daily-study-01/config.json --output data/research/daily-study-02
+```
+
+The workflow exports separate feature and target CSVs, charts, a report, and a reusable configuration under the ignored `data/` directory. The collector uses the Milestone 4 recording format without opening a dashboard. Choose new recording and report directory names. Use `--help` on each command for options.
 
 ## Launch the order flow workstation
 

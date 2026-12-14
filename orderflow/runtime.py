@@ -13,7 +13,7 @@ from orderflow.live import LiveFeed
 from orderflow.models import Event
 from orderflow.performance import Performance, resident_memory_reader
 from orderflow.sampling import SampleSchedule
-from orderflow.recording import Recorder, read_events, read_manifest, recording_path
+from orderflow.recording import MAX_RECORD_BYTES, Recorder, read_events, read_manifest, recording_path
 
 
 class ReplayPlayer:
@@ -44,7 +44,7 @@ class ReplayPlayer:
 
 
 class Workstation:
-    def __init__(self, settings, *, replay=None, speed=1, record=None):
+    def __init__(self, settings, *, replay=None, speed=1, record=None, record_max_bytes=MAX_RECORD_BYTES):
         self.manifest = None
         if replay is not None:
             settings, self.manifest = read_manifest(replay)
@@ -54,6 +54,7 @@ class Workstation:
         self.recorder = None
         self.recording = "Recording off"
         self.initial_record = record
+        self.record_max_bytes = record_max_bytes
         self.player = ReplayPlayer(read_events(replay), speed) if replay is not None else None
         self.perf = Performance()
         self.feed = LiveFeed(settings, self.apply, performance=self.perf) if self.player is None else None
@@ -133,7 +134,7 @@ class Workstation:
     def _start_recording(self, name, now):
         if self.player is not None or self.recorder is not None:
             raise ValueError("Recording can only start once on a live session")
-        self.recorder = Recorder(recording_path(name), self.settings)
+        self.recorder = Recorder(recording_path(name), self.settings, max_bytes=self.record_max_bytes)
         self.recording = f"Recording · {name}"
         if self.analytics.anchor:
             # A midstream recording intentionally starts its own coverage and CVD history.
