@@ -30,6 +30,7 @@ This is a hands-on project for learning quantitative research, algorithmic tradi
 | `market_data/` | Fetch, normalise, validate, store, aggregate, and chart historical market data. |
 | `orderbook/` | Reconstruct live Coinbase Level 2 state and display a sampled view with Matplotlib. |
 | `matching_engine/` | Simulate price-time matching, individual order queues, and execution analytics offline. |
+| `orderflow/` | Ingest Coinbase trades and sampled depth, build order flow analytics, and record or replay sessions. |
 | `data/` | Store local downloads and derived market datasets. Git tracks the directory placeholder. |
 | Research | Explore datasets, test hypotheses, and document reproducible experiments. |
 | Backtesting | Replay market events, simulate fills and costs, and account for cash and positions. |
@@ -60,6 +61,28 @@ Milestone 1 delivers the historical market data pipeline. It downloads public tr
 Milestone 2 delivers a live Level 2 order book for a configurable Coinbase Exchange product. It reconstructs the book from a WebSocket snapshot and updates, measures displayed liquidity, and hides prices when the feed becomes stale. Live BTC-USD data verified the WebSocket connection and the Windows TkAgg dashboard. See the [Milestone 2 walkthrough](docs/learning/02_order_book.md).
 
 Milestone 3 delivers an offline matching engine simulator. It processes market and limit orders in price-time order, maintains FIFO queues, records fills, and measures execution price and slippage. The Tk window and deterministic terminal demo use simulated orders and prices. See the [Milestone 3 walkthrough](docs/learning/03_matching_engine.md).
+
+Milestone 4 delivers the live Coinbase Exchange order flow workstation with candles, Time and Sales, delta, CVD, footprints, volume profiles, a sampled liquidity heatmap, and local replay. The [learning guide](docs/learning/04_order_flow.md) explains the calculations and coverage indicators.
+
+## Launch the order flow workstation
+
+From the repository root in PowerShell:
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+
+& $py -m orderflow --symbol BTC-USD --interval 1m --bucket 5
+& $py -m orderflow --symbol BTC-USD --interval 5m --bucket 10 --record research-01
+& $py -m orderflow --replay data/orderflow/research-01 --speed 2
+& $py -m orderflow --replay data/orderflow/research-01 --inspect-replay
+& $py -m orderflow --symbol BTC-USD --smoke-test 25
+& $py -m orderflow --symbol BTC-USD --live-benchmark 34 --record timing-01
+& $py -m orderflow --replay data/orderflow/timing-01 --benchmark --renderer none
+& $py -m orderflow --replay data/orderflow/timing-01 --benchmark --renderer tk
+& $py -m pytest -q
+```
+
+Use **Overview** for timeframes, aligned charts, the two-sided ladder, and tape. **Liquidity** shows sampled resting size, depth, and coverage. **Footprint & Profile** compares executions across candles or inspects one candle. **Recording & Replay** controls local capture and playback. **Diagnostics** reports rates, process resource use and bounded timing distributions. `--record` uses a new ignored directory under `data/orderflow/`. Replay uses the recording's product, interval, and bucket settings. The Tk benchmark withdraws its window and measures chart drawing with the Tk backend. Use `--help` for retention, sampling, warm-up and benchmark options.
 
 ## Launch the matching engine simulator
 

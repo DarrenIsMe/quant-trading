@@ -10,7 +10,9 @@ Work through phases in order. For each milestone, record the assumptions, read t
 
 **Milestone 3 complete.** The offline exchange simulator maintains individual orders and matches by price and then FIFO at each price. It records deterministic fills, supports cancellations, projects the remaining orders into L2, and measures VWAP and simulated slippage. Offline tests and the Windows Tk demonstration verified matching and the simulator controls. See the [Milestone 3 walkthrough](learning/03_matching_engine.md).
 
-Remaining Phase 1 exercises use the live dashboard to study tick size, spread, and resting depth and the simulator to investigate queue priority and execution costs.
+**Milestone 4 implemented.** The live order flow workstation combines Coinbase trades, bounded reconciliation, UTC candles, delta and CVD, footprints, executed volume profiles, and sampled resting liquidity. It records coverage events and replays normalized data offline. Verification includes deterministic tests and separate public WebSocket and REST checks. See the [Milestone 4 walkthrough](learning/04_order_flow.md).
+
+Phase 1 exercises can now compare simulated queue priority, live resting depth, and actual executed flow without treating them as interchangeable measurements.
 
 ## Phase 2 — Quantitative Research and Financial Mathematics
 
